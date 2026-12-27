@@ -6,15 +6,15 @@
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   />
-  <meta name="theme-color" content="#0b0307" />
+  <meta name="theme-color" content="#090206" />
   <title>Арина + Даня + Джесси = &lt;/3</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0307;
-      --text: #f6edf0;
-      --card-bg: rgba(15, 10, 15, 0.84);
-      --card-border: rgba(255, 255, 255, 0.09);
+      --bg: #090206;
+      --text: #f7eef1;
+      --card-bg: rgba(14, 9, 14, 0.82);
+      --card-border: rgba(255, 255, 255, 0.085);
       --line-h: 20px;
       --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -48,7 +48,8 @@
       width: 100%;
       height: 100%;
       background:
-        radial-gradient(ellipse 90% 58% at 50% 42%, rgba(112, 16, 44, 0.34), rgba(45, 7, 20, 0.16) 55%, transparent 80%),
+        radial-gradient(ellipse 92% 58% at 50% 42%, rgba(126, 16, 48, 0.34), rgba(42, 6, 18, 0.16) 56%, transparent 82%),
+        radial-gradient(circle at 50% 0%, rgba(255, 92, 134, 0.08), transparent 45%),
         var(--bg);
     }
 
@@ -70,15 +71,31 @@
       font-weight: 500;
       letter-spacing: 0.015em;
       line-height: 1.3;
-      color: #f8eff2;
-      text-shadow: 0 0 18px rgba(255, 110, 145, 0.35);
+      color: #f9f0f3;
+      text-shadow: 0 0 18px rgba(255, 110, 145, 0.36);
       text-align: center;
       white-space: nowrap;
     }
 
     .heart-break {
-      color: #ff6e91;
-      text-shadow: 0 0 16px rgba(255, 72, 118, 0.62);
+      display: inline-block;
+      color: #ff6b90;
+      text-shadow: 0 0 16px rgba(255, 68, 118, 0.68);
+    }
+
+    .heart-break.pulse {
+      animation: heartPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes heartPulse {
+      0%, 100% {
+        text-shadow: 0 0 14px rgba(255, 68, 118, 0.55);
+        filter: brightness(1);
+      }
+      50% {
+        text-shadow: 0 0 24px rgba(255, 110, 150, 0.92);
+        filter: brightness(1.16);
+      }
     }
 
     .caret {
@@ -87,9 +104,9 @@
       height: 0.95em;
       margin-left: 3px;
       vertical-align: -0.12em;
-      background: rgba(255, 145, 175, 0.85);
+      background: rgba(255, 148, 178, 0.88);
       border-radius: 1px;
-      animation: caretBlink 0.9s steps(1, end) infinite;
+      animation: caretBlink 0.72s steps(1, end) infinite;
     }
 
     .caret.done {
@@ -108,6 +125,7 @@
       min-height: 0;
       width: 100%;
       overflow: hidden;
+      touch-action: pan-y;
     }
 
     #sceneCanvas {
@@ -134,7 +152,7 @@
       border-radius: 16px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.045);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       overflow: hidden;
@@ -169,7 +187,7 @@
     .editor-title {
       font-family: var(--mono);
       font-size: 11.5px;
-      color: #a69ba6;
+      color: #a89da8;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -208,7 +226,7 @@
 
     .code-track {
       will-change: transform;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .code-line {
@@ -306,18 +324,18 @@
 
   <script>
     (() => {
-      // --- Telegram Mini App интеграция (работает и в обычном браузере) ---
+      // --- Telegram Mini App интеграция (безопасно работает и в обычном браузере) ---
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
         try {
           tg.ready();
           tg.expand();
-          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0b0307");
-          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0b0307");
+          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#090206");
+          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#090206");
         } catch (_) {}
       }
 
-      // --- Поэтапный заголовок и параметры URL (?parts=...&word=... или ?text=...) ---
+      // --- Быстрый поэтапный заголовок и параметры URL (?parts=...&word=... или ?text=...) ---
       const params = new URLSearchParams(window.location.search);
       const rawParts = params.get("parts");
       const rawText = params.get("text");
@@ -330,26 +348,27 @@
           .filter((s) => s.length > 0)
           .slice(0, 6);
         if (items.length > 0) {
-          const span = items.length === 1 ? 0 : 7.8 / (items.length - 1);
+          const span = items.length === 1 ? 0 : 2.4 / (items.length - 1);
           TITLE_STEPS = items.map((text, idx) => ({
             text,
             start: idx * span,
-            dur: Math.min(0.75, Math.max(0.35, text.length * 0.08))
+            dur: Math.min(0.45, Math.max(0.24, text.length * 0.045))
           }));
         }
       } else if (rawText) {
         const single = rawText.trim().slice(0, 48);
         if (single) {
-          TITLE_STEPS = [{ text: single, start: 0.0, dur: 0.75 }];
+          TITLE_STEPS = [{ text: single, start: 0.0, dur: 0.45 }];
         }
       }
 
       if (!TITLE_STEPS) {
+        // Быстрая и живая сборка: вся надпись готова за ~2.75 секунды
         TITLE_STEPS = [
-          { text: "Арина", start: 0.0, dur: 0.55 },
-          { text: " + Даня", start: 2.3, dur: 0.65 },
-          { text: " + Джесси", start: 4.8, dur: 0.75 },
-          { text: " = </3", start: 7.8, dur: 0.65 }
+          { text: "Арина", start: 0.0, dur: 0.30 },
+          { text: " + Даня", start: 0.65, dur: 0.36 },
+          { text: " + Джесси", start: 1.40, dur: 0.42 },
+          { text: " = </3", start: 2.25, dur: 0.36 }
         ];
       }
 
@@ -364,52 +383,52 @@
       const pyTitle = TARGET_FULL.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
       const pyWord = WORD.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
-      // --- Окно кода bloom.py ---
+      // --- Окно кода bloom.py (синхронизировано с 26-секундным циклом) ---
       const BLOOM_LINES = [
         "import math",
-        "from canvas import Screen, grid, mix, ease, dot, pink",
-        "from geometry import curl, along, rotate, normal, project",
+        "from canvas import Screen, grid, mix, ease, dot, velvet",
+        "from geometry import reflex, along, rotate, normal, project",
         "",
         `WORD = "${pyWord}"`,
-        "LAYERS = [(5, 0.24), (6, 0.37), (8, 0.52), (10, 0.75), (12, 0.92), (14, 1.09)]",
+        "LAYERS = [(5, 0.22), (6, 0.34), (7, 0.47), (9, 0.62), (10, 0.77), (12, 0.92), (14, 1.08), (16, 1.24)]",
         "def petal(layer, i, u, v, bloom):",
         "    k, length = LAYERS[layer]",
-        "    phi = 2 * math.pi * i / k + layer * 0.07",
-        "    tilt = mix(0.06, 0.30 + layer * 0.21, ease(bloom))",
-        "    a = tilt + curl(layer, bloom) * u * u",
-        "    width = length * math.sin(math.pi * u) ** 0.75",
+        "    phi = 2 * math.pi * i / k + layer * 2.39996",
+        "    tilt = mix(0.06, 0.28 + layer * 0.16, ease(bloom))",
+        "    a = tilt + reflex(layer, bloom, v) * u * u",
+        "    width = length * math.sin(math.pi * u) ** 0.72",
         "    return rotate(phi, along(u * length, a), v * width)",
-        "def shade(normal, light=(-0.45, -0.70, 0.55)):",
+        "def shade(normal, light=(-0.42, -0.68, 0.60)):",
         "    diffuse = max(0.0, dot(normal, light))",
-        "    rim = (1 - abs(normal.y)) ** 2 * 0.35",
-        "    return 0.10 + 0.78 * diffuse + rim",
+        "    rim = (1 - abs(normal.z)) ** 2.1 * 0.44",
+        "    return 0.08 + 0.76 * diffuse + rim",
         "",
         "def render(screen, t):",
-        "    bloom = ease((t - 0.7) / 4.3)",
+        "    bloom = ease((t - 0.5) / 7.0)",
         "    zbuf = [[math.inf] * screen.cols for _ in range(screen.rows)]",
         "    for layer, (k, _) in enumerate(LAYERS):",
         "        for i in range(k):",
-        "            for u, v in grid(16, 13):",
+        "            for u, v in grid(22, 20):",
         "                p, n = petal(layer, i, u, v, bloom), normal(...)",
-        "                x, y, depth = project(p, yaw=t * 0.46)",
+        "                x, y, depth = project(p, yaw=t * 0.36)",
         "                if depth < zbuf[y][x]:",
         "                    zbuf[y][x] = depth",
         "                    ch = WORD[(x + y * 3) % len(WORD)]",
-        "                    screen.put(x, y, ch, pink(shade(n), u))",
-        "    screen.glow(radius=5, strength=0.55)",
+        "                    screen.put(x, y, ch, velvet(shade(n), u))",
+        "    screen.glow(radius=6, strength=0.62)",
         "",
         "def dissolve(screen, t):",
         "    for p in screen.particles():",
-        "        p.vx += 60 * dt",
+        "        p.vx += 46 * dt",
         "        p.x += p.vx * dt",
-        "        p.y += math.sin(t * 3 + p.phase) * 18 * dt",
-        "        p.fade(1.7)",
+        "        p.y += (math.sin(t * 2.6 + p.phase) * 24 - 12) * dt",
+        "        p.fade(2.8)",
         "",
         "def main():",
         `    screen = Screen(title="${pyTitle}")`,
         "    while screen.open:",
-        "        t = screen.time % 15",
-        "        render(screen, t) if t < 10.6 else dissolve(screen, t)",
+        "        t = screen.time % 26",
+        "        render(screen, t) if t < 20.5 else dissolve(screen, t)",
         "        screen.flip(fps=60)",
         "",
         'if __name__ == "__main__":',
@@ -469,24 +488,24 @@
         if (t < 0.7) {
           active = 41;
           top = 41;
-        } else if (t < 2.6) {
-          const p = (t - 0.7) / 1.9;
+        } else if (t < 4.5) {
+          const p = (t - 0.7) / 3.8;
           active = 7 + Math.min(6, Math.floor(p * 7));
           top = 7;
-        } else if (t < 4.5) {
-          const p = (t - 2.6) / 1.9;
+        } else if (t < 8.0) {
+          const p = (t - 4.5) / 3.5;
           active = 14 + Math.min(3, Math.floor(p * 4));
           top = 13;
-        } else if (t < 10.6) {
-          const p = (t - 4.5) / 6.1;
+        } else if (t < 20.5) {
+          const p = (t - 8.0) / 12.5;
           active = 19 + Math.min(12, Math.floor(p * 13));
           top = Math.min(25, Math.max(19, active - 3));
-        } else if (t < 13.4) {
-          const p = (t - 10.6) / 2.8;
+        } else if (t < 24.4) {
+          const p = (t - 20.5) / 3.9;
           active = 33 + Math.min(5, Math.floor(p * 6));
           top = 32;
         } else {
-          const p = (t - 13.4) / 1.6;
+          const p = (t - 24.4) / 1.6;
           active = 41 + Math.min(4, Math.floor(p * 5));
           top = 41;
         }
@@ -527,24 +546,28 @@
         resize();
       });
 
-      // --- Палитра розы (48 оттенков) + золотые тычинки (4 оттенка) ---
-      const ROSE_SHADES = 48;
+      // --- Бархатная палитра розы (64 оттенка) + 6 оттенков золотой сердцевины ---
+      const ROSE_SHADES = 64;
       const COLOR_STOPS = [
-        [0.00, 56, 8, 22],
-        [0.24, 118, 13, 37],
-        [0.50, 194, 28, 59],
-        [0.72, 238, 72, 104],
-        [0.88, 252, 138, 162],
-        [1.00, 255, 212, 222]
+        [0.00, 38, 4, 15],
+        [0.18, 92, 9, 30],
+        [0.38, 158, 16, 49],
+        [0.58, 214, 34, 72],
+        [0.75, 246, 82, 118],
+        [0.89, 255, 152, 178],
+        [1.00, 255, 224, 232]
       ];
       const PALETTE_CSS = [];
-      const PALETTE_RGB = [];
 
       function mix(a, b, t) { return a + (b - a) * t; }
       function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
-      function easeBloom(t) {
+      function easeOutCubic(t) {
         const x = clamp(t, 0, 1);
-        return 1 - Math.pow(1 - x, 2.35);
+        return 1 - Math.pow(1 - x, 3);
+      }
+      function easeInOutSine(t) {
+        const x = clamp(t, 0, 1);
+        return 0.5 - 0.5 * Math.cos(Math.PI * x);
       }
 
       for (let i = 0; i < ROSE_SHADES; i++) {
@@ -562,18 +585,18 @@
         const r = Math.round(mix(s0[1], s1[1], f));
         const g = Math.round(mix(s0[2], s1[2], f));
         const b = Math.round(mix(s0[3], s1[3], f));
-        PALETTE_RGB.push([r, g, b]);
         PALETTE_CSS.push(`rgb(${r},${g},${b})`);
       }
 
       const GOLD_STOPS = [
-        [208, 134, 42],
-        [242, 180, 68],
-        [255, 216, 106],
-        [255, 240, 178]
+        [176, 102, 28],
+        [218, 146, 44],
+        [244, 186, 68],
+        [255, 218, 108],
+        [255, 238, 168],
+        [255, 249, 214]
       ];
       for (const rgb of GOLD_STOPS) {
-        PALETTE_RGB.push(rgb);
         PALETTE_CSS.push(`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
       }
 
@@ -598,59 +621,73 @@
       let stageW = 360;
       let stageH = 480;
       let dpr = 1;
-      let cols = 72;
-      let rows = 72;
-      let cellSize = 5;
+      let cols = 82;
+      let rows = 82;
+      let cellSize = 4.4;
       let gridOffsetX = 0;
       let gridOffsetY = 0;
-      let fontSpec = "700 6px monospace";
+      let fontSpec = "700 5.5px monospace";
       let zbuf = new Float32Array(cols * rows);
       let colBuf = new Uint8Array(cols * rows);
 
       // Фоновые боке-лепестки
-      const bokeh = Array.from({ length: 14 }, (_, i) => ({
+      const bokeh = Array.from({ length: 16 }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
-        rx: 5 + Math.random() * 9,
-        ry: 3 + Math.random() * 5,
+        rx: 5 + Math.random() * 10,
+        ry: 3 + Math.random() * 5.5,
         angle: Math.random() * Math.PI,
-        rotSpeed: (Math.random() - 0.5) * 0.25,
-        vx: (Math.random() - 0.5) * 0.012,
-        vy: -0.008 - Math.random() * 0.016,
-        alpha: 0.14 + Math.random() * 0.24,
-        phase: i * 1.13
+        rotSpeed: (Math.random() - 0.5) * 0.24,
+        vx: (Math.random() - 0.5) * 0.011,
+        vy: -0.007 - Math.random() * 0.014,
+        alpha: 0.12 + Math.random() * 0.22,
+        phase: i * 1.17
       }));
 
-      // Параметры слоёв розы: [кол-во лепестков, длина]
+      // Парящие световые искорки вокруг розы
+      const sparks = Array.from({ length: 24 }, (_, i) => ({
+        x: 0.16 + Math.random() * 0.68,
+        y: 0.22 + Math.random() * 0.68,
+        r: 0.9 + Math.random() * 1.6,
+        vx: (Math.random() - 0.5) * 0.012,
+        vy: -0.014 - Math.random() * 0.022,
+        phase: i * 0.93 + Math.random() * Math.PI,
+        gold: i % 4 === 0
+      }));
+
+      // 8 слоёв розы: [кол-во лепестков, длина] — пышнее и глубже
       const LAYERS = [
-        [5, 0.24],
-        [6, 0.37],
-        [8, 0.52],
-        [9, 0.68],
-        [11, 0.84],
-        [13, 1.00],
-        [15, 1.16]
+        [5, 0.22],
+        [6, 0.34],
+        [7, 0.47],
+        [9, 0.62],
+        [10, 0.77],
+        [12, 0.92],
+        [14, 1.08],
+        [16, 1.24]
       ];
       const GOLDEN_ANGLE = 2.399963229728653;
 
-      // Тычинки (золотистая сердцевина)
-      const STAMEN_COUNT = 128;
+      // Золотая сердцевина (тычинки с мягким мерцанием)
+      const STAMEN_COUNT = 156;
       const stamens = Array.from({ length: STAMEN_COUNT }, (_, i) => {
         const f = i / STAMEN_COUNT;
         return {
           rNorm: Math.sqrt(f),
           angle: i * GOLDEN_ANGLE,
-          h: 0.145 - f * 0.045 + 0.015 * Math.sin(i * 1.7),
-          col: ROSE_SHADES + Math.min(3, Math.floor((1 - f * 0.65) * 4))
+          h: 0.145 - f * 0.048 + 0.016 * Math.sin(i * 1.9),
+          phase: i * 0.41,
+          colIdx: Math.min(GOLD_STOPS.length - 1, Math.floor((1 - f * 0.72) * GOLD_STOPS.length))
         };
       });
 
-      // Нормализованный источник света (верх-лево-вперёд)
-      const Lx0 = -0.42, Ly0 = 0.58, Lz0 = 0.70;
-      const Llen = Math.hypot(Lx0, Ly0, Lz0);
-      const LIGHT_X = Lx0 / Llen;
-      const LIGHT_Y = Ly0 / Llen;
-      const LIGHT_Z = Lz0 / Llen;
+      // Двухточечное освещение: основной тёплый свет + контровый розовый блик
+      function norm3(x, y, z) {
+        const l = Math.hypot(x, y, z) || 1;
+        return [x / l, y / l, z / l];
+      }
+      const [L1X, L1Y, L1Z] = norm3(-0.42, 0.60, 0.68);
+      const [L2X, L2Y, L2Z] = norm3(0.58, -0.25, 0.77);
 
       function resize() {
         const rect = stage.getBoundingClientRect();
@@ -671,15 +708,15 @@
         glow2.width = Math.max(1, Math.round(stageW / 8));
         glow2.height = Math.max(1, Math.round(stageH / 8));
 
-        const roseBox = Math.min(stageW * 0.96, stageH * 0.92);
-        const dim = Math.round(clamp(roseBox / 4.9, 60, 88));
+        const roseBox = Math.min(stageW * 0.96, stageH * 0.94);
+        const dim = Math.round(clamp(roseBox / 4.35, 70, 96));
         cols = dim;
         rows = dim;
         cellSize = roseBox / dim;
         gridOffsetX = (stageW - cols * cellSize) * 0.5;
         gridOffsetY = (stageH - rows * cellSize) * 0.5;
 
-        const fontPx = Math.max(5.2, cellSize * 1.18);
+        const fontPx = Math.max(4.8, cellSize * 1.16);
         fontSpec = `700 ${fontPx.toFixed(2)}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
 
         zbuf = new Float32Array(cols * rows);
@@ -693,26 +730,30 @@
       }
       window.addEventListener("resize", resize);
 
-      // Локальная точка лепестка в цилиндрической системе (до поворота по phi)
-      function evalLocalPetal(lNorm, length, u, v, open, out) {
-        const budClose = 1 - open;
-        const tilt = mix(0.08 + lNorm * 0.18, 0.28 + lNorm * 1.02, open);
-        const wShape = Math.sin(Math.PI * Math.pow(u, 0.72)) * (0.86 + 0.24 * u);
-        const maxHalfW = length * (0.62 + 0.16 * lNorm);
+      // Органическая форма лепестка: чашевидное основание + мягкий отгиб края (reflex) + лёгкая волна по краю
+      function evalLocalPetal(lNorm, length, u, v, layerOpen, breath, out) {
+        const budClose = 1 - layerOpen;
+        const tilt = mix(0.06 + lNorm * 0.16, 0.25 + lNorm * 1.06, layerOpen) + breath * (0.025 + 0.04 * lNorm);
+
+        // Широкий бархатный контур с мягким вырезом/волной на вершине
+        const wShape = Math.sin(Math.PI * Math.pow(u, 0.68)) * (0.88 + 0.24 * u);
+        const maxHalfW = length * (0.62 + 0.18 * lNorm);
         const lateral = v * maxHalfW * wShape;
 
         const s = u * length;
-        const lipCurl = Math.pow(u, 2.6) * open * (0.12 + 0.36 * lNorm) * (1 - 0.34 * v * v);
-        const innerCup = Math.sin(u * Math.PI) * (0.045 + 0.06 * budClose) * (1 - 0.15 * lNorm);
-        const rBase = 0.032 + lNorm * 0.15;
+        const edgeWave = Math.sin(v * Math.PI * 1.5) * Math.pow(u, 3.0) * 0.045 * length * layerOpen * lNorm;
+        const lipCurl = Math.pow(u, 2.35) * layerOpen * (0.14 + 0.44 * lNorm) * (1 - 0.26 * v * v);
+        const innerCup = Math.sin(u * Math.PI) * (0.055 + 0.075 * budClose) * (1 - 0.12 * lNorm);
+        const rBase = 0.028 + lNorm * 0.165;
 
-        const rRaw = rBase + s * Math.sin(tilt) - innerCup * length + lipCurl * length * 0.50;
-        const edgeCup = (v * v) * maxHalfW * wShape * (0.16 * budClose - 0.08 * open * u * u * lNorm);
-        const r = Math.max(0.02 + lNorm * 0.015, rRaw - edgeCup * 0.55);
-        const y = s * Math.cos(tilt) - lipCurl * length * 0.38 - lNorm * 0.085 + 0.04 * innerCup;
+        const rRaw = rBase + s * Math.sin(tilt) - innerCup * length + lipCurl * length * 0.56;
+        const edgeCup = (v * v) * maxHalfW * wShape * (0.19 * budClose - 0.11 * layerOpen * u * u * lNorm);
+        const r = Math.max(0.018 + lNorm * 0.014, rRaw - edgeCup * 0.55);
+        const y = s * Math.cos(tilt) - lipCurl * length * 0.42 - lNorm * 0.095 + 0.045 * innerCup + edgeWave;
 
         const wrapR = Math.max(0.22, rBase + s * Math.sin(tilt) * 0.85 + 0.08);
-        const dPhi = clamp((lateral * 0.92) / wrapR, -0.92, 0.92) + (1 - lNorm) * 0.22 * u;
+        const spiralTwist = (1 - lNorm) * 0.28 * u + 0.06 * Math.sin(u * Math.PI) * layerOpen;
+        const dPhi = clamp((lateral * 0.94) / wrapR, -0.94, 0.94) + spiralTwist;
 
         out[0] = r * Math.cos(dPhi);
         out[1] = y;
@@ -725,8 +766,8 @@
 
       const layerTemplates = LAYERS.map((_, l) => {
         const lNorm = l / (LAYERS.length - 1);
-        const uSteps = 18 + Math.round(lNorm * 12);
-        const vSteps = 16 + Math.round(lNorm * 16);
+        const uSteps = 16 + Math.round(lNorm * 11);
+        const vSteps = 15 + Math.round(lNorm * 13);
         const count = uSteps * vSteps;
         return {
           uSteps,
@@ -738,30 +779,43 @@
           nx: new Float32Array(count),
           ny: new Float32Array(count),
           nz: new Float32Array(count),
-          uVal: new Float32Array(count)
+          uVal: new Float32Array(count),
+          vVal: new Float32Array(count)
         };
       });
+
+      // Интерактивное подкручивание пальцем (с мягкой инерцией)
+      let userYaw = 0;
+      let userYawVel = 0;
 
       function renderRoseToBuffer(t) {
         zbuf.fill(-1e9);
         colBuf.fill(255);
 
-        const open = easeBloom((t - 0.7) / 4.3);
-        const bloomScale = mix(0.28, 1.0, open);
-        const yaw = t * 0.46;
-        const pitch = 1.18;
+        // Плавное долгое распускание (0.5..7.5 c) + мягкое дыхание в полном цвету
+        const rawBloom = clamp((t - 0.5) / 7.0, 0, 1);
+        const open = easeOutCubic(rawBloom);
+        const breath = open > 0.6 ? Math.sin(t * 1.15) * 0.5 * ((open - 0.6) / 0.4) : 0;
+        const bloomScale = mix(0.28, 1.0, easeInOutSine(rawBloom)) * (1 + breath * 0.015);
+
+        const yaw = t * 0.36 + userYaw;
+        // Мягкое покачивание угла обзора — подчёркивает объём лепестков
+        const pitch = mix(1.06, 1.15, open) + Math.sin(t * 0.42) * 0.085;
         const cosP = Math.cos(pitch);
         const sinP = Math.sin(pitch);
 
-        const fov = 4.5;
-        const projScale = (Math.min(cols, rows) * 0.42) / 1.80;
+        const fov = 4.6;
+        const projScale = (Math.min(cols, rows) * 0.435) / 1.88;
         const cx = cols * 0.5;
-        const cy = rows * 0.5;
+        const cy = rows * 0.5 + Math.sin(t * 0.72) * (rows * 0.012);
         const yOffset = 0.14 * bloomScale;
 
         for (let l = 0; l < LAYERS.length; l++) {
           const [k, length] = LAYERS[l];
           const lNorm = l / (LAYERS.length - 1);
+          // Внешние лепестки раскрываются чуть раньше, внутренний бутон — нежнее и позже
+          const layerDelay = (1 - lNorm) * 0.24;
+          const layerOpen = easeOutCubic(clamp((rawBloom - layerDelay) / (1 - layerDelay), 0, 1));
           const tpl = layerTemplates[l];
           const { uSteps, vSteps } = tpl;
 
@@ -774,9 +828,9 @@
             const uEps = clamp(u, 0.02, 0.98);
             for (let iv = 0; iv < vSteps; iv++) {
               const v = (iv / (vSteps - 1)) * 2 - 1;
-              evalLocalPetal(lNorm, length, u, v, open, tmpP);
-              evalLocalPetal(lNorm, length, Math.min(1, uEps + du), v, open, tmpU);
-              evalLocalPetal(lNorm, length, uEps, Math.min(1, v + dv), open, tmpV);
+              evalLocalPetal(lNorm, length, u, v, layerOpen, breath, tmpP);
+              evalLocalPetal(lNorm, length, Math.min(1, uEps + du), v, layerOpen, breath, tmpU);
+              evalLocalPetal(lNorm, length, uEps, Math.min(1, v + dv), layerOpen, breath, tmpV);
 
               const tx = tmpU[0] - tmpP[0], ty = tmpU[1] - tmpP[1], tz = tmpU[2] - tmpP[2];
               const bx = tmpV[0] - tmpP[0], by = tmpV[1] - tmpP[1], bz = tmpV[2] - tmpP[2];
@@ -797,6 +851,7 @@
               tpl.ny[idx] = ny;
               tpl.nz[idx] = nz;
               tpl.uVal[idx] = u;
+              tpl.vVal[idx] = Math.abs(v);
               idx++;
             }
           }
@@ -839,19 +894,27 @@
               }
 
               const u = tpl.uVal[j];
-              const diffuse = Math.max(0, nwx * LIGHT_X + nry * LIGHT_Y + nrz * LIGHT_Z);
-              const rim = Math.pow(1 - Math.abs(nrz), 2.1) * 0.36;
-              const ao = 0.22 + 0.78 * Math.pow(u, 0.72);
-              const lipGlow = Math.pow(Math.max(0, u - 0.62) / 0.38, 2) * (0.28 + 0.22 * lNorm);
-              const shade = clamp((0.10 + 0.76 * diffuse + rim) * ao + lipGlow * (0.35 + 0.65 * diffuse), 0, 1);
+              const absV = tpl.vVal[j];
+              const diff1 = Math.max(0, nwx * L1X + nry * L1Y + nrz * L1Z);
+              const diff2 = Math.max(0, nwx * L2X + nry * L2Y + nrz * L2Z) * 0.34;
+              // Бархатный френелевский отсвет по кромке и глубинное затемнение у основания
+              const rim = Math.pow(1 - Math.abs(nrz), 2.15) * 0.44;
+              const spec = Math.pow(diff1, 5.0) * 0.20;
+              const ao = 0.16 + 0.84 * Math.pow(u, 0.78);
+              const lipEdge = Math.pow(Math.max(0, u - 0.64) / 0.36, 1.9) * (0.28 + 0.24 * lNorm) * (1 - 0.22 * absV);
+              const shade = clamp(
+                (0.08 + 0.72 * diff1 + diff2 + rim + spec) * ao + lipEdge * (0.42 + 0.58 * diff1),
+                0,
+                1
+              );
 
               colBuf[cell] = Math.min(ROSE_SHADES - 1, Math.floor(shade * (ROSE_SHADES - 1)));
             }
           }
         }
 
-        // Золотая сердцевина
-        const stamenRadius = 0.088 * (0.3 + 0.7 * open) * bloomScale;
+        // Золотая сердцевина с лёгким живым переливом
+        const stamenRadius = 0.094 * (0.28 + 0.72 * open) * bloomScale;
         for (let i = 0; i < stamens.length; i++) {
           const st = stamens[i];
           const r = st.rNorm * stamenRadius;
@@ -869,7 +932,8 @@
           const cell = gy * cols + gx;
           if (rz > zbuf[cell]) {
             zbuf[cell] = rz;
-            colBuf[cell] = st.col;
+            const shimmer = Math.sin(t * 2.8 + st.phase) > 0.65 ? 1 : 0;
+            colBuf[cell] = ROSE_SHADES + Math.min(GOLD_STOPS.length - 1, st.colIdx + shimmer);
           }
         }
       }
@@ -905,13 +969,16 @@
         }
       }
 
-      // --- Частицы для фазы распада (t >= 10.6) ---
+      // --- Плавный распад на вихревые частицы (t >= 20.5) ---
+      const DISSOLVE_START = 20.5;
       let particles = null;
-      let lastDissolveT = 10.6;
+      let lastDissolveT = DISSOLVE_START;
 
       function snapshotParticles() {
         const list = [];
         const wLen = WORD.length;
+        const cx = stageW * 0.5;
+        const cy = stageH * 0.5;
         for (let gy = 0; gy < rows; gy++) {
           const py = gridOffsetY + (gy + 0.5) * cellSize;
           const rowOff = gy * cols;
@@ -920,17 +987,20 @@
             if (c === 255) continue;
             const px = gridOffsetX + (gx + 0.5) * cellSize;
             const normX = gx / cols;
+            const dy = (py - cy) / Math.max(1, stageH);
             list.push({
               x: px,
               y: py,
               ch: WORD[(gx + gy * 3) % wLen],
               c,
-              vx: 10 + Math.random() * 28,
-              vy: (Math.random() - 0.5) * 26,
+              vx: 6 + Math.random() * 24,
+              vy: dy * 18 - 8 + (Math.random() - 0.5) * 20,
               phase: Math.random() * Math.PI * 2,
-              speed: 0.45 + Math.random() * 1.15,
-              delay: Math.max(0, (1 - normX) * 0.42 + (Math.random() - 0.5) * 0.25),
-              duration: 1.8 + Math.random() * 1.4,
+              speed: 0.42 + Math.random() * 1.05,
+              // Волна срыва идёт плавно с правого края розы к левому
+              delay: Math.max(0, (1 - normX) * 0.95 + (Math.random() - 0.5) * 0.45),
+              duration: 2.3 + Math.random() * 1.9,
+              twinkle: 2.2 + Math.random() * 3.5,
               alpha: 1
             });
           }
@@ -939,7 +1009,7 @@
       }
 
       function drawParticles(t, dt) {
-        const localT = t - 10.6;
+        const localT = t - DISSOLVE_START;
         rctx.clearRect(0, 0, stageW, stageH);
         rctx.font = fontSpec;
         rctx.textAlign = "center";
@@ -949,15 +1019,20 @@
           const p = particles[i];
           if (localT >= p.delay) {
             const age = localT - p.delay;
-            p.vx += (52 * p.speed) * dt;
+            const gust = 38 * p.speed + Math.sin(t * 1.8 + p.phase) * 14;
+            p.vx += gust * dt;
             p.x += p.vx * dt;
-            p.y += Math.sin(t * 3 + p.phase) * 18 * dt + p.vy * dt;
-            p.alpha = Math.max(0, 1 - age / p.duration);
+            p.y += (Math.sin(t * 2.6 + p.phase) * 24 - 10) * dt + p.vy * dt;
+            const baseA = Math.max(0, 1 - age / p.duration);
+            const spark = 0.82 + 0.18 * Math.sin(t * p.twinkle + p.phase);
+            p.alpha = baseA * baseA * spark;
           } else {
+            // Лёгкая дрожь перед отрывом
+            p.x += Math.sin(t * 14 + p.phase) * 0.08;
             p.alpha = 1;
           }
 
-          if (p.alpha <= 0.02 || p.x < -20 || p.x > stageW + 20) continue;
+          if (p.alpha <= 0.015 || p.x < -24 || p.x > stageW + 24 || p.y < -24 || p.y > stageH + 24) continue;
           rctx.globalAlpha = p.alpha;
           rctx.fillStyle = PALETTE_CSS[p.c];
           rctx.fillText(p.ch, p.x, p.y);
@@ -965,41 +1040,75 @@
         rctx.globalAlpha = 1;
       }
 
-      function drawBackgroundAndBokeh(t, dt, glowFactor) {
+      function drawBackgroundAndAtmosphere(t, dt, glowFactor) {
         ctx.clearRect(0, 0, stageW, stageH);
 
-        const gradR = Math.min(stageW, stageH) * 0.62;
+        // Двухслойное мягкое свечение за розой
+        const gradR = Math.min(stageW, stageH) * 0.66;
         const gx = stageW * 0.5;
         const gy = stageH * 0.49;
-        const grad = ctx.createRadialGradient(gx, gy, gradR * 0.04, gx, gy, gradR);
-        grad.addColorStop(0, `rgba(148, 22, 54, ${(0.34 * glowFactor).toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(74, 10, 28, ${(0.18 * glowFactor).toFixed(3)})`);
-        grad.addColorStop(1, "rgba(11, 3, 7, 0)");
+        const pulse = 0.94 + 0.06 * Math.sin(t * 1.2);
+        const grad = ctx.createRadialGradient(gx, gy, gradR * 0.03, gx, gy, gradR);
+        grad.addColorStop(0, `rgba(164, 22, 60, ${(0.38 * glowFactor * pulse).toFixed(3)})`);
+        grad.addColorStop(0.42, `rgba(98, 12, 38, ${(0.22 * glowFactor * pulse).toFixed(3)})`);
+        grad.addColorStop(0.76, `rgba(42, 6, 18, ${(0.10 * glowFactor).toFixed(3)})`);
+        grad.addColorStop(1, "rgba(9, 2, 6, 0)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, stageW, stageH);
 
+        // Фоновые боке-лепестки
         for (let i = 0; i < bokeh.length; i++) {
           const b = bokeh[i];
           b.x = (b.x + b.vx * dt + 1.1) % 1.1;
           b.y = (b.y + b.vy * dt + 1.1) % 1.1;
           b.angle += b.rotSpeed * dt;
 
-          const px = (b.x - 0.05) * stageW + Math.sin(t * 0.6 + b.phase) * 8;
+          const px = (b.x - 0.05) * stageW + Math.sin(t * 0.55 + b.phase) * 10;
           const py = (b.y - 0.05) * stageH;
-          const pulse = 0.72 + 0.28 * Math.sin(t * 1.1 + b.phase);
+          const pA = 0.68 + 0.32 * Math.sin(t * 1.05 + b.phase);
 
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(b.angle);
           ctx.scale(1, b.ry / b.rx);
-          const bg = ctx.createRadialGradient(0, 0, 0, 0, 0, b.rx * 1.6);
-          bg.addColorStop(0, `rgba(255, 132, 165, ${(b.alpha * pulse).toFixed(3)})`);
-          bg.addColorStop(1, "rgba(255, 90, 130, 0)");
+          const bg = ctx.createRadialGradient(0, 0, 0, 0, 0, b.rx * 1.65);
+          bg.addColorStop(0, `rgba(255, 134, 168, ${(b.alpha * pA).toFixed(3)})`);
+          bg.addColorStop(1, "rgba(255, 86, 128, 0)");
           ctx.fillStyle = bg;
           ctx.beginPath();
-          ctx.arc(0, 0, b.rx * 1.6, 0, Math.PI * 2);
+          ctx.arc(0, 0, b.rx * 1.65, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
+        }
+
+        // Тонкие восходящие искорки вокруг цветка
+        for (let i = 0; i < sparks.length; i++) {
+          const s = sparks[i];
+          s.x += (s.vx + Math.sin(t * 0.8 + s.phase) * 0.008) * dt;
+          s.y += s.vy * dt;
+          if (s.y < 0.04) {
+            s.y = 0.92;
+            s.x = 0.16 + Math.random() * 0.68;
+          }
+          if (s.x < 0.04) s.x = 0.96;
+          if (s.x > 0.96) s.x = 0.04;
+
+          const tw = Math.pow(0.5 + 0.5 * Math.sin(t * 2.2 + s.phase), 2.0);
+          const a = (0.14 + 0.44 * tw) * glowFactor;
+          const px = s.x * stageW;
+          const py = s.y * stageH;
+          const rg = ctx.createRadialGradient(px, py, 0, px, py, s.r * 3.4);
+          if (s.gold) {
+            rg.addColorStop(0, `rgba(255, 232, 152, ${a.toFixed(3)})`);
+            rg.addColorStop(1, "rgba(255, 200, 92, 0)");
+          } else {
+            rg.addColorStop(0, `rgba(255, 164, 192, ${a.toFixed(3)})`);
+            rg.addColorStop(1, "rgba(255, 92, 136, 0)");
+          }
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(px, py, s.r * 3.4, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
@@ -1012,17 +1121,17 @@
 
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = 0.52;
+        ctx.globalAlpha = 0.58;
         ctx.drawImage(glow2, 0, 0, stageW, stageH);
-        ctx.globalAlpha = 0.42;
+        ctx.globalAlpha = 0.44;
         ctx.drawImage(glow1, 0, 0, stageW, stageH);
         ctx.restore();
 
         ctx.drawImage(roseCanvas, 0, 0, stageW, stageH);
       }
 
-      // --- Главный цикл анимации (15 секунд) ---
-      const LOOP_DURATION = 15.0;
+      // --- Главный цикл анимации (26 секунд) ---
+      const LOOP_DURATION = 26.0;
       let elapsed = 0;
       let lastNow = performance.now();
       let lastTitleStr = null;
@@ -1042,7 +1151,10 @@
           }
         }
 
-        caretEl.classList.toggle("done", t >= DONE_TIME);
+        const done = t >= DONE_TIME;
+        caretEl.classList.toggle("done", done);
+        titleHeartEl.classList.toggle("pulse", done && HEART_INDEX >= 0);
+
         if (out === lastTitleStr) return;
         lastTitleStr = out;
 
@@ -1061,45 +1173,77 @@
         elapsed += dt;
         const t = elapsed % LOOP_DURATION;
 
+        // Затухание инерции вращения пальцем
+        userYaw += userYawVel * dt;
+        userYawVel *= Math.exp(-3.2 * dt);
+
         updateTitle(t);
         syncCodeWindow(t);
 
         let glowFactor = 1;
-        if (t < 10.6) {
+        if (t < DISSOLVE_START) {
           particles = null;
-          glowFactor = mix(0.45, 1.0, easeBloom((t - 0.5) / 3.8));
+          glowFactor = mix(0.45, 1.0, easeOutCubic(clamp((t - 0.3) / 5.5, 0, 1)));
           renderRoseToBuffer(t);
           drawRoseBufferToCanvas();
         } else {
           if (!particles) {
-            renderRoseToBuffer(10.59);
+            renderRoseToBuffer(DISSOLVE_START - 0.01);
             particles = snapshotParticles();
             lastDissolveT = t;
           }
           const ddt = Math.min(0.05, Math.max(0, t - lastDissolveT));
           lastDissolveT = t;
-          glowFactor = mix(1.0, 0.35, clamp((t - 10.6) / 3.6, 0, 1));
+          glowFactor = mix(1.0, 0.30, clamp((t - DISSOLVE_START) / 4.8, 0, 1));
           drawParticles(t, ddt);
         }
 
-        drawBackgroundAndBokeh(t, dt, glowFactor);
+        drawBackgroundAndAtmosphere(t, dt, glowFactor);
         applyBloomGlowAndComposite();
 
         requestAnimationFrame(frame);
       }
 
-      // Двойной тап по сцене перезапускает цикл с нуля
+      // Жесты на сцене: свайп — плавно крутит розу, двойной тап — перезапускает цикл
       let lastTap = 0;
-      stage.addEventListener("pointerdown", () => {
-        const now = performance.now();
-        if (now - lastTap < 320) {
-          elapsed = 0;
-          particles = null;
-          lastTitleStr = null;
-          try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); } catch (_) {}
-        }
-        lastTap = now;
+      let dragging = false;
+      let dragStartX = 0;
+      let lastDragX = 0;
+      let moved = false;
+
+      stage.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        moved = false;
+        dragStartX = e.clientX;
+        lastDragX = e.clientX;
       });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastDragX;
+        if (Math.abs(e.clientX - dragStartX) > 6) moved = true;
+        lastDragX = e.clientX;
+        userYaw += dx * 0.012;
+        userYawVel = dx * 0.14;
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          const now = performance.now();
+          if (now - lastTap < 320) {
+            elapsed = 0;
+            particles = null;
+            lastTitleStr = null;
+            try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); } catch (_) {}
+          }
+          lastTap = now;
+        }
+      };
+
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
 
       resize();
       requestAnimationFrame(frame);
